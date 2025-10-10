@@ -12,6 +12,20 @@
 #include "InputActionValue.h"
 #include "ShooterSam.h"
 
+void AShooterSamCharacter::BeginPlay()
+{
+	Super::BeginPlay();
+
+	GetMesh()->HideBoneByName("weapon_r", EPhysBodyOp::PBO_None);
+
+	Gun = GetWorld()->SpawnActor<AGun>(GunClass);
+	if (Gun)
+	{
+		Gun->SetOwner(this);
+		Gun->AttachToComponent(GetMesh(), FAttachmentTransformRules::KeepRelativeTransform, TEXT("WeaponSocket"));
+	}
+}
+
 AShooterSamCharacter::AShooterSamCharacter()
 {
 	// Set size for collision capsule
@@ -65,6 +79,9 @@ void AShooterSamCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInpu
 
 		// Looking
 		EnhancedInputComponent->BindAction(LookAction, ETriggerEvent::Triggered, this, &AShooterSamCharacter::Look);
+
+		// Shooting
+		EnhancedInputComponent->BindAction(ShootAction, ETriggerEvent::Started, this, &AShooterSamCharacter::Shoot);
 	}
 	else
 	{
@@ -80,11 +97,11 @@ void AShooterSamCharacter::Move(const FInputActionValue& Value)
 	// route the input
 	DoMove(MovementVector.X, MovementVector.Y);
 
-	if (!MovementVector.IsNearlyZero())
+	/*if (!MovementVector.IsNearlyZero())
 	{
 		FString value = (MovementVector.X != 0.f && MovementVector.Y == 0.0f) ? TEXT("Is Moving L/R") : TEXT("Is Not Moving F/B");
 		UE_LOG(LogShooterSam, Log, TEXT("Value: %s"), *value);
-	}
+	}*/
 }
 
 void AShooterSamCharacter::Look(const FInputActionValue& Value)
@@ -94,6 +111,12 @@ void AShooterSamCharacter::Look(const FInputActionValue& Value)
 
 	// route the input
 	DoLook(LookAxisVector.X, LookAxisVector.Y);
+}
+
+void AShooterSamCharacter::Shoot()
+{
+	if (Gun)
+		Gun->PullTrigger();
 }
 
 void AShooterSamCharacter::DoMove(float Right, float Forward)

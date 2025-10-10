@@ -31,6 +31,12 @@ void AShooterSamPlayerController::BeginPlay()
 		}
 
 	}
+
+	HUDWidget = CreateWidget<UHUDWidget>(this, UHUDWidgetClass);
+	if (HUDWidget)
+	{
+		HUDWidget->AddToViewport();
+	}
 }
 
 void AShooterSamPlayerController::SetupInputComponent()
