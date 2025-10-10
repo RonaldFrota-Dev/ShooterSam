@@ -79,6 +79,12 @@ void AShooterSamCharacter::Move(const FInputActionValue& Value)
 
 	// route the input
 	DoMove(MovementVector.X, MovementVector.Y);
+
+	if (!MovementVector.IsNearlyZero())
+	{
+		FString value = (MovementVector.X != 0.f && MovementVector.Y == 0.0f) ? TEXT("Is Moving L/R") : TEXT("Is Not Moving F/B");
+		UE_LOG(LogShooterSam, Log, TEXT("Value: %s"), *value);
+	}
 }
 
 void AShooterSamCharacter::Look(const FInputActionValue& Value)
