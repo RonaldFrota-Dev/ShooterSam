@@ -11,6 +11,7 @@
 #include "EnhancedInputSubsystems.h"
 #include "InputActionValue.h"
 #include "ShooterSam.h"
+#include "ShooterSamPlayerController.h"
 
 void AShooterSamCharacter::BeginPlay()
 {
@@ -18,11 +19,17 @@ void AShooterSamCharacter::BeginPlay()
 
 	GetMesh()->HideBoneByName("weapon_r", EPhysBodyOp::PBO_None);
 
+	OnTakeAnyDamage.AddDynamic(this, &AShooterSamCharacter::OnDamageTaken);
+	Health = MaxHealth;
+
+	UpdateHUD();
+
 	Gun = GetWorld()->SpawnActor<AGun>(GunClass);
 	if (Gun)
 	{
 		Gun->SetOwner(this);
 		Gun->AttachToComponent(GetMesh(), FAttachmentTransformRules::KeepRelativeTransform, TEXT("WeaponSocket"));
+		Gun->OwnerController = GetController();
 	}
 }
 
@@ -117,6 +124,36 @@ void AShooterSamCharacter::Shoot()
 {
 	if (Gun)
 		Gun->PullTrigger();
+}
+
+void AShooterSamCharacter::UpdateHUD()
+{
+	AShooterSamPlayerController* PlayerController = Cast<AShooterSamPlayerController>(GetController());
+	if (PlayerController)
+	{
+		float NewHealth = Health / MaxHealth;
+		if (NewHealth < 0.0f)
+			NewHealth = 0.0f;
+		PlayerController->HUDWidget->SetHealthBarPercent(NewHealth);
+	}
+}
+
+void AShooterSamCharacter::OnDamageTaken(AActor* DamagedActor, float Damage, const class UDamageType* DamageType,
+                                         class AController* InstigatedBy, AActor* DamageCauser)
+{
+	if (isAlive)
+	{
+		Health -= Damage;
+		UpdateHUD();
+		
+		if (Health <= 0)
+		{
+			isAlive = false;
+			Health = 0.0f;
+			GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			DetachFromControllerPendingDestroy();
+		}
+	}
 }
 
 void AShooterSamCharacter::DoMove(float Right, float Forward)

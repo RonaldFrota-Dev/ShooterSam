@@ -4,6 +4,8 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "NiagaraFunctionLibrary.h"
+#include "NiagaraComponent.h"
 #include "Gun.generated.h"
 
 UCLASS()
@@ -28,6 +30,26 @@ public:
 
 	UPROPERTY(VisibleAnywhere)
 	USkeletalMeshComponent* GunMesh;
+
+	UPROPERTY(VisibleAnywhere)
+	UNiagaraComponent* MuzzleFlashParticleSystem;
+
+	UPROPERTY(EditAnywhere)
+	UNiagaraSystem* ImpactParticleSystem;
+
+	UPROPERTY(EditAnywhere)
+	float MaxRange = 10000.0f;
+
+	UPROPERTY(EditAnywhere)
+	float BulletDamage = 10.0f;
+
+	UPROPERTY(EditAnywhere)
+	USoundBase* ShootSound;
+
+	UPROPERTY(EditAnywhere)
+	USoundBase* ImpactSound;
+
+	AController* OwnerController;
 
 	void PullTrigger();
 };
